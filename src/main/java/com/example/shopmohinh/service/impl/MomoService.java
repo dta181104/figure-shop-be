@@ -1,5 +1,6 @@
 package com.example.shopmohinh.service.impl;
 
+import com.example.shopmohinh.dto.request.BillCreateRequest;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.entity.StringEntity;
@@ -7,6 +8,7 @@ import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.Mac;
@@ -19,6 +21,8 @@ import com.example.shopmohinh.configuration.EnvConfig;
 
 @Service
 public class MomoService {
+    @Autowired
+    private BillService billService;
     private static final String PARTNER_CODE = "MOMO";
     private static final String ACCESS_KEY = EnvConfig.get("MOMO_ACCESS_KEY");
     private static final String SECRET_KEY = EnvConfig.get("MOMO_SECRET_KEY");
@@ -27,7 +31,8 @@ public class MomoService {
     // private static final String REQUEST_TYPE = "captureWallet";
     private static final String REQUEST_TYPE = "payWithMethod";
 
-    public String createPaymentRequest(String amount, String paymentId) {
+    public String createPaymentRequest(String amount, String paymentId, BillCreateRequest request) {
+        billService.createBill(request);
         try {
             // Generate requestId and orderId
             String requestId = paymentId;
