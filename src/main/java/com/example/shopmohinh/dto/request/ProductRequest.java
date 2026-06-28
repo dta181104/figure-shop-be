@@ -31,7 +31,7 @@ public class ProductRequest {
 
     BigDecimal price;
 
-    Long category_id;
+    Long categoryId;
 
     Boolean deleted;
 

@@ -13,17 +13,17 @@ import java.util.Optional;
 @Repository
 public interface CategoryRepository extends JpaRepository<Category,Long> {
     @Query("""
-            select c from Category c order by c.id desc
+            select c from Category c order by c.id asc
             """)
     List<Category> getAll();
 
     @Query("""
-            select c from Category c order by c.id desc
+            select c from Category c order by c.id asc
             """)
     List<Category> getAllPaging(Pageable pageable);
 
     @Query("""
-            select c from Category c order by c.id desc
+            select c from Category c order by c.id asc
             """)
     List<Category> getAllTotalPage();
 

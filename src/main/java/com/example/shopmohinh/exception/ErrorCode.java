@@ -21,6 +21,7 @@ public enum ErrorCode {
     ROLE_NOT_FOUND(1009,"Role not found",HttpStatus.NOT_FOUND),
     SIZE_NOT_EXISTED(1010,"Size not existed",HttpStatus.NOT_FOUND),
 
+    CATEGORY_NOT_EXISTED(404_011,"Category not existed",HttpStatus.NOT_FOUND),
     MATERIAL_NOT_EXISTED(404_001,"Material not existed",HttpStatus.NOT_FOUND),
     AVATAR_URL_INVALID(400_001,"Avatar invalid",HttpStatus.BAD_REQUEST),
     INVALID_FILE_TYPE(400_002,"file invalid",HttpStatus.BAD_REQUEST),

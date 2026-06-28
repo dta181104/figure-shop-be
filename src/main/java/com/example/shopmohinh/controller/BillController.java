@@ -1,15 +1,16 @@
 package com.example.shopmohinh.controller;
 
+import com.example.shopmohinh.dto.request.BillCreateRequest;
 import com.example.shopmohinh.dto.request.BillUpdateRequest;
 import com.example.shopmohinh.dto.response.ApiResponse;
 import com.example.shopmohinh.dto.response.BillResponse;
+import com.example.shopmohinh.dto.search.BillSearch;
 import com.example.shopmohinh.service.impl.BillService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/bills")
@@ -18,10 +19,23 @@ import java.util.List;
 public class BillController {
     BillService billService;
 
+    @PostMapping
+    public ApiResponse<BillResponse> createBill(@RequestBody BillCreateRequest request) {
+        return ApiResponse.<BillResponse>builder()
+                .result(billService.createBill(request))
+                .build();
+    }
+
     @GetMapping
-    public ApiResponse<List<BillResponse>> getAllBills() {
-        return ApiResponse.<List<BillResponse>>builder()
-                .result(billService.getAllBills())
+    public ApiResponse<Page<BillResponse>> getAllBills(
+            @RequestParam(value = "pageIndex", required = false, defaultValue = "1") int pageIndex,
+            @RequestParam(value = "pageSize", required = false, defaultValue = "10") int pageSize) {
+        BillSearch billSearch = new BillSearch();
+        billSearch.setPageIndex(pageIndex);
+        billSearch.setPageSize(pageSize);
+
+        return ApiResponse.<Page<BillResponse>>builder()
+                .result(billService.getAllBills(billSearch))
                 .build();
     }
 
@@ -33,9 +47,17 @@ public class BillController {
     }
 
     @GetMapping("/user/{customerId}")
-    public ApiResponse<List<BillResponse>> getBillsByCustomerId(@PathVariable Long customerId) {
-        return ApiResponse.<List<BillResponse>>builder()
-                .result(billService.getBillsByCustomerId(customerId))
+    public ApiResponse<Page<BillResponse>> getBillsByCustomerId(
+            @PathVariable Long customerId,
+            @RequestParam(value = "pageIndex", required = false, defaultValue = "1") int pageIndex,
+            @RequestParam(value = "pageSize", required = false, defaultValue = "10") int pageSize) {
+        BillSearch billSearch = new BillSearch();
+        billSearch.setCustomerId(customerId);
+        billSearch.setPageIndex(pageIndex);
+        billSearch.setPageSize(pageSize);
+
+        return ApiResponse.<Page<BillResponse>>builder()
+                .result(billService.getBillsByCustomerId(billSearch))
                 .build();
     }
 

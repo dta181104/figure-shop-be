@@ -76,6 +76,10 @@ public class AuthenticationService {
         var user = userRepository.findByUsername(request.getUsername())
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
+        if ("INACTIVE".equals(user.getStatus()) || Boolean.TRUE.equals(user.getDeleted())) {
+            throw new AppException(ErrorCode.USER_NOT_EXISTED);
+        }
+
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
         boolean authenticated = passwordEncoder.matches(request.getPass(), user.getPass());
         if (!authenticated) {

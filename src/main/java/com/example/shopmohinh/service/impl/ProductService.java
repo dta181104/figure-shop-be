@@ -8,7 +8,9 @@ import com.example.shopmohinh.dto.search.ProductSearch;
 import com.example.shopmohinh.entity.*;
 import com.example.shopmohinh.exception.AppException;
 import com.example.shopmohinh.exception.ErrorCode;
+import com.example.shopmohinh.mapper.CategoryMapper;
 import com.example.shopmohinh.mapper.ProductMapper;
+import com.example.shopmohinh.repository.CategoryRepository;
 import com.example.shopmohinh.repository.ImageRepository;
 import com.example.shopmohinh.repository.ProductRepository;
 import com.example.shopmohinh.util.FileUploadUtil;
@@ -46,6 +48,10 @@ public class ProductService {
     UserService userService;
 
     ImageRepository imageRepository;
+
+    CategoryRepository categoryRepository;
+
+    CategoryMapper categoryMapper;
 
 
     @Transactional
@@ -148,6 +154,11 @@ public class ProductService {
         LocalDateTime now = LocalDateTime.now();
 
         product.setUpdatedDate(now);
+        if(request.getCategoryId() != null) {
+            Category category = categoryRepository.findById(request.getCategoryId())
+                    .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_EXISTED));
+            product.setCategory(category);
+        }
 
         String userName = userService.getMyInfo().getUsername();
 

@@ -1,7 +1,9 @@
 package com.example.shopmohinh.service.impl;
 
+import com.example.shopmohinh.dto.request.BillCreateRequest;
 import com.example.shopmohinh.dto.request.BillUpdateRequest;
 import com.example.shopmohinh.dto.response.BillResponse;
+import com.example.shopmohinh.dto.search.BillSearch;
 import com.example.shopmohinh.entity.Bill;
 import com.example.shopmohinh.exception.AppException;
 import com.example.shopmohinh.exception.ErrorCode;
@@ -10,12 +12,13 @@ import com.example.shopmohinh.repository.BillRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -25,11 +28,36 @@ public class BillService {
     BillMapper billMapper;
     UserService userService;
 
+    @PreAuthorize("hasAuthority('CREATE_BILL')")
+    public BillResponse createBill(BillCreateRequest request) {
+        Bill bill = billMapper.toBill(request);
+        
+        Bill top1 = billRepository.getTop1();
+        if (top1 == null || top1.getCode() == null) {
+            bill.setCode("HD1");
+        } else {
+            String code = top1.getCode();
+            bill.setCode(code.substring(0, 2) + (Integer.parseInt(code.substring(2)) + 1));
+        }
+
+        bill.setStatus("Chờ xác nhận");
+        bill.setDeleted(false);
+        bill.setCreatedDate(LocalDateTime.now());
+        
+        try {
+             String userName = userService.getMyInfo().getUsername();
+             bill.setCreatedBy(userName);
+        } catch (Exception e) {
+             bill.setCreatedBy("SYSTEM");
+        }
+
+        return billMapper.toBillResponse(billRepository.save(bill));
+    }
+
     @PreAuthorize("hasAuthority('SHOW_BILL')")
-    public List<BillResponse> getAllBills() {
-        return billRepository.findAll().stream()
-                .map(billMapper::toBillResponse)
-                .collect(Collectors.toList());
+    public Page<BillResponse> getAllBills(BillSearch request) {
+        Pageable pageable = PageRequest.of(request.getPageIndex() - 1, request.getPageSize());
+        return billRepository.findAll(pageable).map(billMapper::toBillResponse);
     }
 
     @PreAuthorize("hasAuthority('SHOW_BILL')")
@@ -40,10 +68,10 @@ public class BillService {
     }
 
     @PreAuthorize("hasAuthority('SHOW_BILL')")
-    public List<BillResponse> getBillsByCustomerId(Long customerId) {
-        return billRepository.findByCustomerId(customerId).stream()
-                .map(billMapper::toBillResponse)
-                .collect(Collectors.toList());
+    public Page<BillResponse> getBillsByCustomerId(BillSearch request) {
+        Pageable pageable = PageRequest.of(request.getPageIndex() - 1, request.getPageSize());
+        return billRepository.findByCustomerId(request.getCustomerId(), pageable)
+                .map(billMapper::toBillResponse);
     }
 
     @PreAuthorize("hasAuthority('UPDATE_BILL')")

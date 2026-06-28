@@ -63,34 +63,53 @@
 
 ## Bill API
 
-### GET /bills
-- **Description:** Retrieve all bills
-- **Request Body:** None
+### POST /bills
+- **Description:** Create a new bill
+- **Request Body:** BillCreateRequest
+```json
+{
+    "paymentId": 1,
+    "customerId": 1,
+    "feeShip": 25.0,
+    "customerName": "Nguyễn Văn A",
+    "phone": "0987654321",
+    "email": "nguyenvana@example.com",
+    "note": "Giao hàng nhanh",
+    "totalMoney": 1500.0,
+    "address": "123 Đường ABC, Quận 1, TP.HCM"
+}
+```
 - **Response:**
 ```json
-[
-    {
-        "id": 1,
-        "paymentId": 1,
-        "customerId": 1,
-        "staffId": 1,
-        "code": "HD001",
-        "feeShip": 25.0,
-        "customerName": "Nguyễn Văn A",
-        "phone": "0987654321",
-        "email": "nguyenvana@example.com",
-        "note": "Giao hàng nhanh",
-        "totalMoney": 1500.0,
-        "status": "Đang xử lý",
-        "deleted": false,
-        "createdDate": "2024-05-22T10:00:00",
-        "updatedDate": "2024-05-22T10:00:00",
-        "updatedBy": "admin",
-        "createdBy": "admin",
-        "address": "123 Đường ABC, Quận 1, TP.HCM"
-    }
-]
+{
+    "id": 2,
+    "paymentId": 1,
+    "customerId": 1,
+    "staffId": null,
+    "code": "HD2",
+    "feeShip": 25.0,
+    "customerName": "Nguyễn Văn A",
+    "phone": "0987654321",
+    "email": "nguyenvana@example.com",
+    "note": "Giao hàng nhanh",
+    "totalMoney": 1500.0,
+    "status": "Chờ xác nhận",
+    "deleted": false,
+    "createdDate": "2024-05-23T10:00:00",
+    "updatedDate": null,
+    "updatedBy": null,
+    "createdBy": "admin",
+    "address": "123 Đường ABC, Quận 1, TP.HCM"
+}
 ```
+
+### GET /bills
+- **Description:** Retrieve all bills (paginated)
+- **Query Parameters:**
+    - `pageIndex` (int, optional, default: 1)
+    - `pageSize` (int, optional, default: 10)
+- **Request Body:** None
+- **Response:** Paginated list of BillResponse objects
 
 ### GET /bills/{id}
 - **Description:** Retrieve a specific bill by its ID
@@ -121,34 +140,13 @@
 ```
 
 ### GET /bills/user/{customerId}
-- **Description:** Retrieve all bills for a specific customer
+- **Description:** Retrieve all bills for a specific customer (paginated)
 - **Path Variables:** customerId (Long)
+- **Query Parameters:**
+    - `pageIndex` (int, optional, default: 1)
+    - `pageSize` (int, optional, default: 10)
 - **Request Body:** None
-- **Response:**
-```json
-[
-    {
-        "id": 1,
-        "paymentId": 1,
-        "customerId": 1,
-        "staffId": 1,
-        "code": "HD001",
-        "feeShip": 25.0,
-        "customerName": "Nguyễn Văn A",
-        "phone": "0987654321",
-        "email": "nguyenvana@example.com",
-        "note": "Giao hàng nhanh",
-        "totalMoney": 1500.0,
-        "status": "Đang xử lý",
-        "deleted": false,
-        "createdDate": "2024-05-22T10:00:00",
-        "updatedDate": "2024-05-22T10:00:00",
-        "updatedBy": "admin",
-        "createdBy": "admin",
-        "address": "123 Đường ABC, Quận 1, TP.HCM"
-    }
-]
-```
+- **Response:** Paginated list of BillResponse objects
 
 ### PUT /bills/{id}
 - **Description:** Update an existing bill

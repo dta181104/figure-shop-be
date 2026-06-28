@@ -124,30 +124,59 @@ public class UserService {
         }
     }
 
-    private Set<Role> getRolesFromRequest(List<String> roleCodes) {
-        // Sử dụng List để lưu tạm và sắp xếp, sau đó dùng LinkedHashSet để giữ thứ tự
+//    private Set<Role> getRolesFromRequest(List<String> roleCodes) {
+//        // Sử dụng List để lưu tạm và sắp xếp, sau đó dùng LinkedHashSet để giữ thứ tự
+//        List<Role> tempRoles = new ArrayList<>();
+//
+//        // Nếu roleCodes null hoặc rỗng, gán role mặc định là "USER"
+//        if (roleCodes == null || roleCodes.isEmpty()) {
+//            Optional<Role> userRoleOptional = roleRepository.findRoleByCode("USER");
+//            if (userRoleOptional.isEmpty()) {
+//                throw new AppException(ErrorCode.ROLE_NOT_FOUND); // Nếu không tìm thấy role "USER"
+//            }
+//            tempRoles.add(userRoleOptional.get());
+//        } else {
+//            // Lấy role từ danh sách roleCodes
+//            for (String roleCode : roleCodes) {
+//                Optional<Role> userRoleOptional = roleRepository.findRoleByCode(roleCode);
+//                if (userRoleOptional.isPresent()) {
+//                    tempRoles.add(userRoleOptional.get());
+//                } else {
+//                    throw new AppException(ErrorCode.ROLE_NOT_FOUND);
+//                }
+//            }
+//        }
+//
+//        // Sắp xếp tăng dần theo ID và đẩy vào LinkedHashSet
+//        tempRoles.sort(Comparator.comparing(Role::getId));
+//        return new LinkedHashSet<>(tempRoles);
+//    }
+
+    private Set<Role> getRolesFromRequest(List<String> roleInputs) {
         List<Role> tempRoles = new ArrayList<>();
 
-        // Nếu roleCodes null hoặc rỗng, gán role mặc định là "USER"
-        if (roleCodes == null || roleCodes.isEmpty()) {
-            Optional<Role> userRoleOptional = roleRepository.findRoleByCode("USER");
-            if (userRoleOptional.isEmpty()) {
-                throw new AppException(ErrorCode.ROLE_NOT_FOUND); // Nếu không tìm thấy role "USER"
+        if (roleInputs == null || roleInputs.isEmpty()) {
+            roleInputs = Collections.singletonList("USER");
+        }
+
+        for (String input : roleInputs) {
+            Role role = null;
+
+            // Thử tìm theo Code trước
+            role = roleRepository.findRoleByCode(input).orElse(null);
+
+            // Nếu không thấy, thử tìm theo ID (nếu input là số)
+            if (role == null && input.matches("\\d+")) {
+                role = roleRepository.findById(Long.parseLong(input)).orElse(null);
             }
-            tempRoles.add(userRoleOptional.get());
-        } else {
-            // Lấy role từ danh sách roleCodes
-            for (String roleCode : roleCodes) {
-                Optional<Role> userRoleOptional = roleRepository.findRoleByCode(roleCode);
-                if (userRoleOptional.isPresent()) {
-                    tempRoles.add(userRoleOptional.get());
-                } else {
-                    throw new AppException(ErrorCode.ROLE_NOT_FOUND);
-                }
+
+            if (role != null) {
+                tempRoles.add(role);
+            } else {
+                throw new AppException(ErrorCode.ROLE_NOT_FOUND);
             }
         }
-        
-        // Sắp xếp tăng dần theo ID và đẩy vào LinkedHashSet
+
         tempRoles.sort(Comparator.comparing(Role::getId));
         return new LinkedHashSet<>(tempRoles);
     }
