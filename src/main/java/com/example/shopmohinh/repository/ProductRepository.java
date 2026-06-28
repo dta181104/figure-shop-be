@@ -58,4 +58,6 @@ public interface ProductRepository extends JpaRepository<Product,Long> {
     Optional<Product> existsProductById(Long id);
 
     Optional<Product> findByCode(String code);
+
+    Integer countAllByStatusNotAndDeleted(int status, Boolean deleted);
 }

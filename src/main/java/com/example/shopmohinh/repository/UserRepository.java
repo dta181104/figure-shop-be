@@ -42,4 +42,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     User getTop1();
 
     Optional<User> findByEmail(String email);
+
+    Integer countAllByStatusAndDeleted(String status, Boolean deleted);
 }
