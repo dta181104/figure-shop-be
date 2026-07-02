@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/cart-detail")
+@RequestMapping("/api/cart-detail")
 @Slf4j
 @RequiredArgsConstructor
 public class CartDetailController {

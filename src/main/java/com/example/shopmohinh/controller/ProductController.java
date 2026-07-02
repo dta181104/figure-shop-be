@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 
 @RestController
-@RequestMapping("/product")
+@RequestMapping("/api/product")
 @Slf4j
 public class ProductController {
     @Autowired
@@ -69,7 +69,7 @@ public class ProductController {
     }
 
     @PutMapping("/{code}")
-    public ApiResponse<ProductResponse> updateUser(@PathVariable("code") String code,
+    public ApiResponse<ProductResponse> update(@PathVariable("code") String code,
                                                 @RequestBody ProductRequest request) {
         return ApiResponse.<ProductResponse>builder()
                 .result(productService.update(code,request))

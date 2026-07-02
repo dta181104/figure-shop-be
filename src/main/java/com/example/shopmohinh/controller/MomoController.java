@@ -1,10 +1,11 @@
 package com.example.shopmohinh.controller;
 
+import com.example.shopmohinh.dto.request.BillCreateRequest;
 import com.example.shopmohinh.service.impl.MomoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
-@RequestMapping("/momo")
+@RequestMapping("/api/momo")
 @RestController
 @RequiredArgsConstructor
 public class MomoController {
@@ -12,8 +13,9 @@ public class MomoController {
 
     @PostMapping
     public String testPayment( @RequestParam("amount") String orderTotal,
-                               @RequestParam("orderInfo") String orderInfo) {
-        return momoService.createPaymentRequest(orderTotal, orderInfo);
+                               @RequestParam("orderInfo") String orderInfo,
+                               @RequestBody BillCreateRequest request) {
+        return momoService.createPaymentRequest(orderTotal, orderInfo, request);
     }
 
     @GetMapping("/order-status")
