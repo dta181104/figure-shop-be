@@ -38,13 +38,23 @@ public class FileUploadUtil {
 
     private String checkFile(MultipartFile file) throws IOException {
         String contentType = file.getContentType();
-        if (contentType == null || !contentType.startsWith("image/")) {
+        String fileName = file.getOriginalFilename();
+
+        boolean isImage = contentType != null && contentType.startsWith("image/");
+        boolean isGLB =
+                (contentType != null &&
+                        (contentType.equals("model/gltf-binary")
+                                || contentType.equals("application/octet-stream")))
+                        || (fileName != null &&
+                        fileName.toLowerCase().endsWith(".glb"));
+
+        if (!isImage && !isGLB) {
             throw new AppException(ErrorCode.INVALID_FILE_TYPE);
         }
 
         try {
             Map<String, Object> uploadResult = cloudinary.uploader().upload(file.getBytes(),
-                    ObjectUtils.asMap("resource_type", "auto", "folder", "avatars"));
+                    ObjectUtils.asMap("resource_type", "image", "folder", "images"));
             return uploadResult.get("url").toString();
         } catch (IOException e) {
             log.error("Upload file failed: {}", e.getMessage());
@@ -59,7 +69,7 @@ public class FileUploadUtil {
             return "https://asset.cloudinary.com/dvxobkvcx/ec27e05c5476c3c95ce0d4cc48841456";
         }
 
-        return uploadGenericFile(avatarFile, "image/", "FigureShop/avatars", customFileName);
+        return uploadGenericFile(avatarFile, "image/", "figure-shop/avatars", customFileName);
     }
 
     // --- PRIVATE HELPER ---

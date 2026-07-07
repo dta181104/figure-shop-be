@@ -14,7 +14,7 @@ public class ImageEntity extends AbtractEntity{
     @Column(name = "image_url")
     private String imageUrl;
 
-    @Column(name = "is_main")
+    @Column(name = "is_main", columnDefinition = "TINYINT(1)")
     private boolean isMainImage;
 
     @ManyToOne

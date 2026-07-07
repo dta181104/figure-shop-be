@@ -52,7 +52,7 @@ public class UserService {
     CartRepository cartRepository;
 
     @Transactional
-    public UserResponse createdUser(UserCreationRequest request) {
+    public UserResponse createUser(UserCreationRequest request) {
 
         // Kiểm tra xem tài khoản với username "admin" đã tồn tại chưa
         if (userRepository.findByUsername(request.getUsername()).isPresent()) {

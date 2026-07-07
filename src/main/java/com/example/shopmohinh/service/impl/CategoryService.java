@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
@@ -55,16 +56,22 @@ public class CategoryService {
         return category.stream().map(categoryMapper::toCategoryResponse).toList();
     }
 
+    @PreAuthorize("hasAuthority('CREATE_CATEGORY')")
     public CategoryResponse create(CategoryRequest request){
+
+        if (request.getCode() == null || request.getCode().trim().isEmpty()) {
+            throw new AppException(ErrorCode.CATEGORY_CODE_REQUIRED);
+        }
+
+        String formattedCode = request.getCode().trim().toUpperCase();
+
+        if (categoryRepository.existsByCode(formattedCode)) {
+            throw new AppException(ErrorCode.CATEGORY_CODE_EXISTED);
+        }
 
         Category category = categoryMapper.toCategory(request);
 
-        if(categoryRepository.getTop1()==null){
-            category.setCode("Cate1");
-        }else{
-            String code = categoryRepository.getTop1().getCode();
-            category.setCode(code.substring(0,4)+((Integer.parseInt(code.substring(4)))+1));
-        }
+        category.setCode(formattedCode);
 
         LocalDateTime now = LocalDateTime.now();
 
@@ -79,18 +86,26 @@ public class CategoryService {
         return categoryMapper.toCategoryResponse(category);
     }
 
+    @PreAuthorize("hasAuthority('DELETE_CATEGORY')")
     public CategoryResponse delete(String code){
         Category category = categoryRepository.findByCode(code).
-                orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
-        if(category != null){
-            category.setDeleted(false);
-        }
+                orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_EXISTED));
+
+        category.setDeleted(true);
+
+        category.setUpdatedDate(LocalDateTime.now());
+
+        category.setUpdatedBy(String.valueOf(getMyInfo().getId()));
+
+        category = categoryRepository.save(category);
+
         return categoryMapper.toCategoryResponse(category);
     }
 
+    @PreAuthorize("hasAuthority('UPDATE_CATEGORY')")
     public CategoryResponse update(String code, CategoryRequest request) {
         Category category = categoryRepository.findByCode(code).
-                orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+                orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_EXISTED));
 
         categoryMapper.updateCategory(category, request);
 
@@ -114,13 +129,12 @@ public class CategoryService {
 
     public Double getAllTotalPage() {
         int totalPage=categoryRepository.getAllTotalPage().size();
-        return Math.ceil(totalPage/3.0);
+        return Math.ceil(totalPage/10.0);
     }
 
-    public CategoryResponse findUser(Long id) {
-        log.info("In method get category by id");
+    public CategoryResponse findById(Long id) {
         return categoryMapper.toCategoryResponse(categoryRepository.findById(id).orElseThrow(
-                () -> new AppException(ErrorCode.USER_NOT_EXISTED)
+                () -> new AppException(ErrorCode.CATEGORY_NOT_EXISTED)
         ));
     }
 

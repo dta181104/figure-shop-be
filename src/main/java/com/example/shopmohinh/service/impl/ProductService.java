@@ -14,6 +14,7 @@ import com.example.shopmohinh.repository.CategoryRepository;
 import com.example.shopmohinh.repository.ImageRepository;
 import com.example.shopmohinh.repository.ProductRepository;
 import com.example.shopmohinh.util.FileUploadUtil;
+import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -52,6 +53,8 @@ public class ProductService {
     CategoryRepository categoryRepository;
 
     CategoryMapper categoryMapper;
+
+    private final EntityManager entityManager;
 
 
     @Transactional
@@ -101,7 +104,7 @@ public class ProductService {
         imageRepository.saveAll(images);
     }
 
-    @PreAuthorize("hasAuthority('SHOW_PRODUCT')")
+//    @PreAuthorize("hasAuthority('SHOW_PRODUCT')")
     public Page<ProductResponse> getProduct(@NonNull ProductSearch request) {
 
         Pageable pageable = PageRequest.of(request.getPageIndex() - 1, request.getPageSize());
@@ -111,7 +114,7 @@ public class ProductService {
         return products.map(ProductResponse::new);
     }
 
-    @PreAuthorize("hasAuthority('SHOW_PRODUCT')")
+//    @PreAuthorize("hasAuthority('SHOW_PRODUCT')")
     public ProductResponse getDetailProduct(Long id) {
 
         Product product = productRepository.findById(id)
@@ -133,7 +136,7 @@ public class ProductService {
     @PreAuthorize("hasAuthority('DELETE_PRODUCT')")
     public ProductResponse delete(String code) {
         Product product = productRepository.findByCode(code)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+                .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
 
         if (product != null) {
             product.setDeleted(true);
@@ -144,6 +147,7 @@ public class ProductService {
 
     }
 
+    @Transactional
     @PreAuthorize("hasAuthority('UPDATE_PRODUCT')")
     public ProductResponse update(String code, ProductRequest request) {
         Product product = productRepository.findByCode(code).
@@ -166,8 +170,56 @@ public class ProductService {
 
         Product updateProduct = productRepository.save(product);
 
-        this.setImages(updateProduct, request.getImages());
+        if (request.getImages() != null) {
+            this.syncImages(product, request.getImages());
+        }
 
-        return productMapper.toProductResponse(updateProduct);
+        List<ImageEntity> updatedImages = imageRepository.findByProduct(product);
+
+        ProductResponse response = productMapper.toProductResponse(updateProduct);
+
+        List<ImageResponse> imageResponses = updatedImages.stream()
+                .map(img -> new ImageResponse(img.getId(), img.getImageUrl(), img.isMainImage()))
+                .collect(Collectors.toList());
+
+        response.setImages(imageResponses);
+
+        return response;
+    }
+
+    @Transactional
+    public void syncImages(Product product, List<ImageRequest> requests) {
+        if (requests == null || requests.isEmpty()) return;
+
+        for (ImageRequest req : requests) {
+            // 1. Kiểm tra xem loại ảnh này đã tồn tại chưa
+            // Tìm ảnh cùng trạng thái isMain trong DB
+            entityManager.flush();
+
+            log.info("DEBUG: Tìm với productId={}, isMain={}", product.getId(), req.getMainImage());
+            Optional<ImageEntity> existingImage = imageRepository.findByProductIdAndIsMainImage(product.getId(), req.getMainImage());
+
+            if (req.getImageFile() != null && !req.getImageFile().isEmpty()) {
+                // 2. Nếu có file mới được gửi lên -> lưu ảnh mới
+                String newUrl = fileUploadUtil.uploadFile(req.getImageFile());
+
+                if (existingImage.isPresent()) {
+                    log.info("updating existing image for product {} with new URL {}", product.getCode(), newUrl);
+                    // Cập nhật trực tiếp trên object cũ
+                    ImageEntity img = existingImage.get();
+                    img.setImageUrl(newUrl);
+                    imageRepository.save(img);
+                } else {
+                    log.info("creating new image for product {} with URL {}", product.getCode(), newUrl);
+                    // Nếu chưa có thì tạo mới
+                    ImageEntity newImg = new ImageEntity();
+                    newImg.setImageUrl(newUrl);
+                    newImg.setMainImage(req.getMainImage());
+                    newImg.setProduct(product);
+                    imageRepository.save(newImg);
+                }
+            }
+            // 3. Nếu req.getImageFile() == null: Nghĩa là Admin không đổi ảnh này, ta bỏ qua (giữ nguyên ảnh cũ)
+        }
     }
 }

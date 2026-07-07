@@ -60,6 +60,7 @@ public class ProductResponse {
         this.price = productProjection.getPrice();
         this.deleted = productProjection.getDeleted();
         this.images(productProjection);
+        this.categoryId = productProjection.getCategoryId();
     }
 
 

@@ -32,7 +32,8 @@ public interface ProductRepository extends JpaRepository<Product,Long> {
                            p.DELETED as 'deleted',
                            i.is_main as 'mainImage',
                            i.image_url as 'imageUrl',
-                           i.id as 'idImage'
+                           i.id as 'idImage',
+                           p.category_id as 'categoryId'
                            from product p
                            left join image i on p.ID = i.product_id and i.is_main = true
                            where (:#{#request.keyword} is null or p.DESCRIPTION like %:#{#request.keyword}%)
@@ -50,9 +51,24 @@ public interface ProductRepository extends JpaRepository<Product,Long> {
                                 case when :#{#request.sortBy} = 'PRICE' and :#{#request.sortDirection} = 'ASC' then p.PRICE end ASC,
                                 case when :#{#request.sortBy} = 'PRICE' and :#{#request.sortDirection} = 'DESC' then p.PRICE end DESC,
                                 case when :#{#request.sortBy} = 'WEIGHT' and :#{#request.sortDirection} = 'ASC' then p.WEIGHT end ASC,
-                                case when :#{#request.sortBy} = 'WEIGHT' and :#{#request.sortDirection} = 'DESC' then p.WEIGHT end DESC
+                                case when :#{#request.sortBy} = 'WEIGHT' and :#{#request.sortDirection} = 'DESC' then p.WEIGHT end DESC,
+                                case when :#{#request.sortBy} is null then p.id end ASC
                            
-            """, nativeQuery = true)
+            """,
+
+            countQuery = """
+                select count(distinct p.id)
+                from product p
+                left join image i
+                    on p.id = i.product_id
+                where (:#{#request.keyword} is null or p.name like %:#{#request.keyword}% or p.description like %:#{#request.keyword}%)
+                  and (:#{#request.minPrice} is null or p.price >= :#{#request.minPrice})
+                  and (:#{#request.maxPrice} is null or p.price <= :#{#request.maxPrice})
+                  and (:#{#request.categoryId} is null or p.category_id = :#{#request.categoryId})
+                  and (:#{#request.deleted} is null or p.deleted = :#{#request.deleted})
+            """,
+
+            nativeQuery = true)
     Page<ProductProjection> getAll(@Param("request") ProductSearch request, Pageable pageable);
 
     Optional<Product> existsProductById(Long id);

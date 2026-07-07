@@ -24,7 +24,7 @@ import java.util.List;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    private final String[] PUBLIC_ENDPOINTS = {"/users/register", "/auth/**"};
+    private final String[] PUBLIC_ENDPOINTS = {"/api/users/register", "/api/auth/**"};
 
     @Autowired
     private CustomJwtDecoder customJwtDecoder;
@@ -38,12 +38,12 @@ public class SecurityConfig {
                 .authorizeHttpRequests(request ->
                         request
                                 .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINTS).permitAll()
-                                .requestMatchers(HttpMethod.GET, "/product/**").permitAll()
-                                .requestMatchers(HttpMethod.OPTIONS, "/users/register").permitAll()
-                                .requestMatchers("/momo/**").permitAll()
-                                .requestMatchers("/permissions/**").permitAll()
-                                .requestMatchers("/payment/**").permitAll()
-                                .requestMatchers("/ghn/**").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/api/product/**").permitAll()
+                                .requestMatchers(HttpMethod.OPTIONS, "/api/users/register").permitAll()
+                                .requestMatchers("/api/momo/**").permitAll()
+                                .requestMatchers("/api/permissions/**").permitAll()
+                                .requestMatchers("/api/vnpay/**").permitAll()
+                                .requestMatchers("/api/ghn/**").permitAll()
                                 .requestMatchers("/css/**", "/js/**", "/images/**").permitAll()
                                 .anyRequest().authenticated())
                 //Xét quyền của user qua token

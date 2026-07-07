@@ -16,4 +16,5 @@ public interface ProductProjection {
     Boolean getDeleted();
     Boolean getMainImage();
     String getImageUrl();
+    Long getCategoryId();
 }

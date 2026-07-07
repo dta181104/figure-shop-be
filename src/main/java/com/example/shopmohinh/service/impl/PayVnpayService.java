@@ -13,7 +13,7 @@ import java.util.*;
 
 @Service
 @Slf4j
-public class VnpayService {
+public class PayVnpayService {
 
     public String createOrder(int total, String orderInfo, String urlReturn){
 

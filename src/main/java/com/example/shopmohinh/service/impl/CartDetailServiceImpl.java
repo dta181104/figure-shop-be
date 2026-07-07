@@ -44,7 +44,7 @@ public class CartDetailServiceImpl implements CartDetailService {
     public CartDetailResponse addProductToCartDetail(CartDetailRequest request) {
         CartDetailEntity entity = cartDetailRepository.findByProductId(request.getProductId());
         if(entity != null){
-            throw new AppException(ErrorCode.PRODUCT_HAS_BEEN_EXITED);
+            throw new AppException(ErrorCode.PRODUCT_ALREADY_IN_CART);
         }
         this.genCodeCart(entity);
         entity.setQuantity(request.getQuantity());
@@ -64,7 +64,7 @@ public class CartDetailServiceImpl implements CartDetailService {
     @Override
     public String deleteProduct(List<Long> productIds) {
         if(ObjectUtils.isEmpty(productIds)) {
-            throw new AppException(ErrorCode.PRODUCT_DO_NOT_EMPTY);
+            throw new AppException(ErrorCode.PRODUCT_CANNOT_BE_EMPTY);
         }
         int deleteNumber = cartDetailRepository.deleteByProductIds(productIds);
         return "Số sản phẩm đã xóa khỏi giỏ hàng: " + deleteNumber;

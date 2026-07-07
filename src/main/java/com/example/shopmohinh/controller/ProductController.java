@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.MediaType;
 
 import java.math.BigDecimal;
 
@@ -19,8 +20,8 @@ public class ProductController {
     @Autowired
     ProductService productService;
 
-    @PostMapping
-    public ApiResponse<ProductResponse> create(@RequestBody ProductRequest request){
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponse<ProductResponse> create(@ModelAttribute ProductRequest request){
         return ApiResponse.<ProductResponse>builder()
                 .result(productService.create(request))
                 .build();
@@ -68,9 +69,9 @@ public class ProductController {
         return ApiResponse.<ProductResponse>builder().build();
     }
 
-    @PutMapping("/{code}")
+    @PutMapping(value = "/{code}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponse<ProductResponse> update(@PathVariable("code") String code,
-                                                @RequestBody ProductRequest request) {
+                                               @ModelAttribute ProductRequest request) {
         return ApiResponse.<ProductResponse>builder()
                 .result(productService.update(code,request))
                 .build();

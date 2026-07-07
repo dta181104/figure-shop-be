@@ -8,13 +8,13 @@ public class EnvConfig {
     static {
         Dotenv temp = null;
         try {
-            // Chỉ load file ..env nếu tồn tại
+            // Chỉ load file .env nếu tồn tại
             temp = Dotenv.configure()
                     .ignoreIfMissing()
                     .load();
-            System.out.println("EnvConfig: ..env file loaded");
+            System.out.println("EnvConfig: .env file loaded");
         } catch (Exception e) {
-            System.out.println("EnvConfig: Skipping ..env loading, using environment variables.");
+            System.out.println("EnvConfig: Skipping .env loading, using environment variables.");
         }
         dotenv = temp;
     }
@@ -24,7 +24,7 @@ public class EnvConfig {
         String value = System.getenv(key);
         if (value != null) return value;
 
-        // Nếu không có thì lấy từ file ..env (local dev)
+        // Nếu không có thì lấy từ file .env (local dev)
         return dotenv != null ? dotenv.get(key) : null;
     }
 }

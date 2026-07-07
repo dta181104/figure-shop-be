@@ -55,4 +55,6 @@ public interface CategoryRepository extends JpaRepository<Category,Long> {
 
 
     Optional<Category> findByCode(String code);
+
+    boolean existsByCode(String code);
 }

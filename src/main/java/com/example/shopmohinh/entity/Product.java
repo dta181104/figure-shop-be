@@ -35,8 +35,9 @@ public class Product extends AbtractEntity{
     @JoinColumn(name = "CATEGORY_ID", referencedColumnName = "ID")
     private Category category;
 
-    @OneToMany
-    @JoinColumn(name = "product_id", referencedColumnName = "Id")
+//    @OneToMany
+//    @JoinColumn(name = "product_id", referencedColumnName = "Id")
+    @Transient
     private List<ImageEntity> images;
 
 }

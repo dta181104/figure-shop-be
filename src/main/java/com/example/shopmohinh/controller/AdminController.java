@@ -24,7 +24,7 @@ public class AdminController {
     @PostMapping("/create")
     public ApiResponse<UserResponse> createAcc(@RequestBody @Valid UserCreationRequest request) {
         return ApiResponse.<UserResponse>builder()
-                .result(userService.createdUser(request))
+                .result(userService.createUser(request))
                 .build();
     }
 

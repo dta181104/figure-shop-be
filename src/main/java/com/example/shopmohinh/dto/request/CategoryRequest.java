@@ -18,4 +18,6 @@ public class CategoryRequest {
 
     String status;
 
+    Boolean deleted;
+
 }

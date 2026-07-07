@@ -1,5 +1,7 @@
 package com.example.shopmohinh.service.impl;
 
+import org.springframework.beans.factory.annotation.Value;
+
 import com.example.shopmohinh.dto.request.BillCreateRequest;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
@@ -20,16 +22,28 @@ import java.nio.charset.StandardCharsets;
 import com.example.shopmohinh.configuration.EnvConfig;
 
 @Service
-public class MomoService {
+public class PayMomoService {
     @Autowired
     private BillService billService;
+
     private static final String PARTNER_CODE = "MOMO";
-    private static final String ACCESS_KEY = EnvConfig.get("MOMO_ACCESS_KEY");
-    private static final String SECRET_KEY = EnvConfig.get("MOMO_SECRET_KEY");
-    private static final String REDIRECT_URL = "http://localhost:4200/momo-return/";
-    private static final String IPN_URL = "https://callback.url/notify";
-    // private static final String REQUEST_TYPE = "captureWallet";
+//    private static final String ACCESS_KEY = EnvConfig.get("MOMO_ACCESS_KEY");
+//    private static final String SECRET_KEY = EnvConfig.get("MOMO_SECRET_KEY");
+//    private static final String REDIRECT_URL = "http://localhost:4200/momo-return/";
+//    private static final String IPN_URL = "https://callback.url/notify";
     private static final String REQUEST_TYPE = "payWithMethod";
+
+    @Value("${momo.access-key}")
+    private String accessKey;
+
+    @Value("${momo.secret-key}")
+    private String secretKey;
+
+    @Value("${momo.redirect-url}")
+    private String redirectUrl;
+
+    @Value("${momo.ipn-url}")
+    private String ipnUrl;
 
     public String createPaymentRequest(String amount, String paymentId, BillCreateRequest request) {
         billService.createBill(request);
@@ -37,28 +51,27 @@ public class MomoService {
             // Generate requestId and orderId
             String requestId = paymentId;
             String orderId = requestId;
-            String orderInfo = "Thanh toán mua hàng tại shopmohinh";
+            String orderInfo = "Thanh toán mua hàng tại Figure Shop";
             String extraData = "";
 
             // Generate raw signature
             String rawSignature = String.format(
                     "accessKey=%s&amount=%s&extraData=%s&ipnUrl=%s&orderId=%s&orderInfo=%s&partnerCode=%s&redirectUrl=%s&requestId=%s&requestType=%s",
-                    ACCESS_KEY, amount, extraData, IPN_URL, orderId, orderInfo, PARTNER_CODE, REDIRECT_URL,
-                    requestId, REQUEST_TYPE);
+                    accessKey, amount, extraData, ipnUrl, orderId, orderInfo, PARTNER_CODE, redirectUrl, requestId, REQUEST_TYPE);
 
             // Sign with HMAC SHA256
-            String signature = signHmacSHA256(rawSignature, SECRET_KEY);
+            String signature = signHmacSHA256(rawSignature, secretKey);
             System.out.println("Generated Signature: " + signature);
 
             JSONObject requestBody = new JSONObject();
             requestBody.put("partnerCode", PARTNER_CODE);
-            requestBody.put("accessKey", ACCESS_KEY);
+            requestBody.put("accessKey", accessKey);
             requestBody.put("requestId", requestId);
             requestBody.put("amount", amount);
             requestBody.put("orderId", orderId);
             requestBody.put("orderInfo", orderInfo);
-            requestBody.put("redirectUrl", REDIRECT_URL);
-            requestBody.put("ipnUrl", IPN_URL);
+            requestBody.put("redirectUrl", redirectUrl);
+            requestBody.put("ipnUrl", ipnUrl);
             requestBody.put("extraData", extraData);
             requestBody.put("requestType", REQUEST_TYPE);
             requestBody.put("signature", signature);
@@ -110,16 +123,16 @@ public class MomoService {
             // Generate raw signature for the status check
             String rawSignature = String.format(
                     "accessKey=%s&orderId=%s&partnerCode=%s&requestId=%s",
-                    ACCESS_KEY, orderId, PARTNER_CODE, requestId);
+                    accessKey, orderId, PARTNER_CODE, requestId);
 
             // Sign with HMAC SHA256
-            String signature = signHmacSHA256(rawSignature, SECRET_KEY);
+            String signature = signHmacSHA256(rawSignature, secretKey);
             System.out.println("Generated Signature for Status Check: " + signature);
 
             // Prepare request body
             JSONObject requestBody = new JSONObject();
             requestBody.put("partnerCode", PARTNER_CODE);
-            requestBody.put("accessKey", ACCESS_KEY);
+            requestBody.put("accessKey", accessKey);
             requestBody.put("requestId", requestId);
             requestBody.put("orderId", orderId);
             requestBody.put("signature", signature);
