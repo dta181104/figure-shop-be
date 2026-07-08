@@ -3,7 +3,7 @@ package com.example.shopmohinh.controller;
 import com.example.shopmohinh.dto.request.SizeRequest;
 import com.example.shopmohinh.dto.response.ApiResponse;
 import com.example.shopmohinh.dto.response.SizeResponse;
-import com.example.shopmohinh.service.impl.SizeService;
+import com.example.shopmohinh.service.SizeService;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;

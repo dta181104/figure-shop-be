@@ -1,4 +1,4 @@
-package com.example.shopmohinh.service.impl;
+package com.example.shopmohinh.service;
 
 import com.example.shopmohinh.dto.request.SizeRequest;
 import com.example.shopmohinh.dto.response.SizeResponse;

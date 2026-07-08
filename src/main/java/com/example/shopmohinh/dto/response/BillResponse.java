@@ -3,6 +3,7 @@ package com.example.shopmohinh.dto.response;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 public class BillResponse {
@@ -24,4 +25,5 @@ public class BillResponse {
     private String updatedBy;
     private String createdBy;
     private String address;
+    private List<BillDetailResponse> billDetails;
 }

@@ -1,4 +1,4 @@
-package com.example.shopmohinh.service.impl;
+package com.example.shopmohinh.service;
 
 import com.example.shopmohinh.dto.request.UserCreationRequest;
 import com.example.shopmohinh.dto.request.UserUpdateRequest;
@@ -31,7 +31,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 //Thay thế cho @Autowired
@@ -216,6 +215,7 @@ public class UserService {
 //        return userMapper.toUserResponse(user);
 //    }
 
+    @PreAuthorize("hasAuthority('SHOW_MY_INFO')")
     public UserResponse getMyInfo() {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
 

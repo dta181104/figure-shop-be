@@ -2,7 +2,6 @@ package com.example.shopmohinh.controller;
 
 import com.example.shopmohinh.dto.projection.StatisticResult;
 import com.example.shopmohinh.dto.response.ApiResponse;
-import com.example.shopmohinh.dto.response.SizeResponse;
 import com.example.shopmohinh.dto.response.statitic.StatisticResponse;
 import com.example.shopmohinh.service.StatisticService;
 import lombok.AllArgsConstructor;

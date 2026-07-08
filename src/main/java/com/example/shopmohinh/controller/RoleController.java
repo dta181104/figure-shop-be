@@ -3,7 +3,7 @@ package com.example.shopmohinh.controller;
 import com.example.shopmohinh.dto.request.RoleRequest;
 import com.example.shopmohinh.dto.response.ApiResponse;
 import com.example.shopmohinh.dto.response.RoleResponse;
-import com.example.shopmohinh.service.impl.RoleService;
+import com.example.shopmohinh.service.RoleService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;

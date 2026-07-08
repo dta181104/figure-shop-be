@@ -1,5 +1,7 @@
-package com.example.shopmohinh.service.impl;
+package com.example.shopmohinh.service;
 
+import com.example.shopmohinh.dto.response.BillResponse;
+import com.example.shopmohinh.entity.Bill;
 import org.springframework.beans.factory.annotation.Value;
 
 import com.example.shopmohinh.dto.request.BillCreateRequest;
@@ -17,9 +19,9 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
-
-import com.example.shopmohinh.configuration.EnvConfig;
+import com.example.shopmohinh.entity.enumeration.BillStatus;
 
 @Service
 public class PayMomoService {
@@ -45,11 +47,14 @@ public class PayMomoService {
     @Value("${momo.ipn-url}")
     private String ipnUrl;
 
-    public String createPaymentRequest(String amount, String paymentId, BillCreateRequest request) {
-        billService.createBill(request);
+    public String createPaymentRequest(BillCreateRequest request) {
+        BillResponse billResponse = billService.createBill(request);
         try {
-            // Generate requestId and orderId
-            String requestId = paymentId;
+            Float amountFloat = billResponse.getTotalMoney();
+            BigDecimal amount = BigDecimal.valueOf(amountFloat);
+            String amountStr = String.valueOf(amount.longValue());
+            Long paymentId = billResponse.getPaymentId();
+            String requestId = billResponse.getId().toString();
             String orderId = requestId;
             String orderInfo = "Thanh toán mua hàng tại Figure Shop";
             String extraData = "";
@@ -57,7 +62,7 @@ public class PayMomoService {
             // Generate raw signature
             String rawSignature = String.format(
                     "accessKey=%s&amount=%s&extraData=%s&ipnUrl=%s&orderId=%s&orderInfo=%s&partnerCode=%s&redirectUrl=%s&requestId=%s&requestType=%s",
-                    accessKey, amount, extraData, ipnUrl, orderId, orderInfo, PARTNER_CODE, redirectUrl, requestId, REQUEST_TYPE);
+                    accessKey, amountStr, extraData, ipnUrl, orderId, orderInfo, PARTNER_CODE, redirectUrl, requestId, REQUEST_TYPE);
 
             // Sign with HMAC SHA256
             String signature = signHmacSHA256(rawSignature, secretKey);
@@ -115,11 +120,10 @@ public class PayMomoService {
         return hexString.toString();
     }
 
-    public String checkPaymentStatus(String paymentId) {
+    public String checkPaymentStatus(String orderId) {
         try {
             // Generate requestId
-            String requestId = paymentId;
-            String orderId = requestId;
+            String requestId = orderId;
             // Generate raw signature for the status check
             String rawSignature = String.format(
                     "accessKey=%s&orderId=%s&partnerCode=%s&requestId=%s",
@@ -165,14 +169,16 @@ public class PayMomoService {
         int resultCode = responseJson.getInt("resultCode");
         String message = responseJson.getString("message");
 
-        // Ví dụ: 0 = Thành công, các mã khác = thất bại
+        Long id = Long.parseLong(orderId);
+
+        // 0 = Thành công, các mã khác = thất bại
         if (resultCode == 0) {
-            // Cập nhật đơn hàng thành "PAID"
-            // paymentRepository.updateStatus(orderId, PaymentStatus.SUCCESS);
+            // Cập nhật đơn hàng
+            billService.updateBillStatus(id, BillStatus.WAITING_FOR_CONFIRMATION.getValue());
             return "{\"status\":\"success\",\"orderId\":\"" + orderId + "\"}";
         } else {
-            // paymentRepository.updateStatus(orderId, PaymentStatus.FAIL);
-            return "{\"status\":\"fail\",\"message\":\"" + message + "\"}";
+            billService.updateBillStatus(id, BillStatus.CANCELED.getValue());
+            return "{\"status\":\"fail\", \"orderId\":\"" + orderId + "\", \"message\":\"" + message + "\"}";
         }
     }
 

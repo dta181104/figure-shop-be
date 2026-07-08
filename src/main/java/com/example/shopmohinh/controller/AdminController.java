@@ -5,7 +5,7 @@ import com.example.shopmohinh.dto.request.UserUpdateRequest;
 import com.example.shopmohinh.dto.response.ApiResponse;
 import com.example.shopmohinh.dto.response.UserResponse;
 import com.example.shopmohinh.dto.search.UserSearch;
-import com.example.shopmohinh.service.impl.UserService;
+import com.example.shopmohinh.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

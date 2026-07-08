@@ -1,10 +1,10 @@
 package com.example.shopmohinh.repository;
 
 import com.example.shopmohinh.entity.CartDetailEntity;
-import com.example.shopmohinh.entity.CartEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -21,4 +21,13 @@ public interface CartDetailRepository extends JpaRepository<CartDetailEntity,Lon
     int deleteByProductIds(List<Long> productIds);
 
     CartDetailEntity findByProductId(Long productId);
+
+    @Query("""
+            SELECT cd FROM CartDetailEntity cd
+            LEFT JOIN FETCH cd.product
+            LEFT JOIN FETCH cd.cart c
+            LEFT JOIN FETCH c.user
+            WHERE c.id = :cartId
+            """)
+    List<CartDetailEntity> findAllByCartId(@Param("cartId") Long cartId);
 }

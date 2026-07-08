@@ -5,7 +5,7 @@ import com.example.shopmohinh.dto.request.BillUpdateRequest;
 import com.example.shopmohinh.dto.response.ApiResponse;
 import com.example.shopmohinh.dto.response.BillResponse;
 import com.example.shopmohinh.dto.search.BillSearch;
-import com.example.shopmohinh.service.impl.BillService;
+import com.example.shopmohinh.service.BillService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

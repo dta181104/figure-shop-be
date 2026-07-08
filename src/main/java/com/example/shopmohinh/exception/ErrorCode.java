@@ -42,6 +42,13 @@ public enum ErrorCode {
     // 16xx: GIỎ HÀNG & ĐƠN HÀNG (CART & ORDER)
     CART_NOT_FOUND(1601, "Cart not found", HttpStatus.NOT_FOUND),
     PRODUCT_ALREADY_IN_CART(1602, "This product is already in your shopping cart", HttpStatus.BAD_REQUEST),
+    BILL_NOT_FOUND(1603, "Bill not found", HttpStatus.NOT_FOUND),
+    INVALID_BILL_STATUS(1604, "Invalid bill status", HttpStatus.BAD_REQUEST),
+    BILL_STATUS_TRANSITION_NOT_ALLOWED(1605, "Bill status transition is not allowed", HttpStatus.BAD_REQUEST),
+    BILL_NOT_OWNER(1606, "You are not the owner of this bill", HttpStatus.FORBIDDEN),
+    OUT_OF_STOCK(1607, "Product is out of stock", HttpStatus.BAD_REQUEST),
+    PAYMENT_METHOD_CANNOT_BE_EMPTY(1608, "Payment method cannot be empty", HttpStatus.BAD_REQUEST),
+    INVALID_PAYMENT_METHOD(1609, "Invalid payment method", HttpStatus.BAD_REQUEST),
 
     // 17xx: FILE & TIỆN ÍCH (FILES & UTILS)
     INVALID_FILE_TYPE(1702, "Invalid file type", HttpStatus.BAD_REQUEST),

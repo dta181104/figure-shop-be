@@ -3,9 +3,11 @@ package com.example.shopmohinh.repository;
 import com.example.shopmohinh.dto.projection.ProductProjection;
 import com.example.shopmohinh.dto.search.ProductSearch;
 import com.example.shopmohinh.entity.Product;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -76,4 +78,8 @@ public interface ProductRepository extends JpaRepository<Product,Long> {
     Optional<Product> findByCode(String code);
 
     Integer countAllByStatusNotAndDeleted(int status, Boolean deleted);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT p FROM Product p WHERE p.id = :id")
+    Optional<Product> findByIdWithLock(@Param("id") Long id);
 }

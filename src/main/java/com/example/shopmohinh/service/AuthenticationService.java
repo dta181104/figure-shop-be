@@ -1,4 +1,4 @@
-package com.example.shopmohinh.service.impl;
+package com.example.shopmohinh.service;
 
 import com.example.shopmohinh.dto.request.AuthenticationRequest;
 import com.example.shopmohinh.dto.request.IntrospectRequest;
@@ -152,7 +152,7 @@ public class AuthenticationService {
         SignedJWT signedJWT = SignedJWT.parse(token);
 
         //lấy ra thời gian hiệu lực của token
-        //nếu isRefresh là tue thì expitTime sẽ dùng để refresh token còn nếu false thì expitTime sẽ được dùng cho việc Authentication
+        //nếu isRefresh là tRue thì expitTime sẽ dùng để refresh token còn nếu false thì expitTime sẽ được dùng cho việc Authentication
         Date expitTime = (isRefresh)
                 /* isRefresh = true => expitTime(thời gian hết hạn) = thời gian lúc đầu của token + với thời gian mà token mới
                  sẽ được cấp sau khi refresh(REFRESHABLE_DURATION) */

@@ -1,6 +1,6 @@
 package com.example.shopmohinh.controller;
 
-import com.example.shopmohinh.service.impl.PayVnpayService;
+import com.example.shopmohinh.service.PayVnpayService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

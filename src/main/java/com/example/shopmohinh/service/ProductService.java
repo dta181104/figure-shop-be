@@ -1,4 +1,4 @@
-package com.example.shopmohinh.service.impl;
+package com.example.shopmohinh.service;
 
 import com.example.shopmohinh.dto.projection.ProductProjection;
 import com.example.shopmohinh.dto.request.ImageRequest;

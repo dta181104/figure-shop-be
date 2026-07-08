@@ -3,7 +3,7 @@ package com.example.shopmohinh.controller;
 import com.example.shopmohinh.dto.request.CategoryRequest;
 import com.example.shopmohinh.dto.response.ApiResponse;
 import com.example.shopmohinh.dto.response.CategoryResponse;
-import com.example.shopmohinh.service.impl.CategoryService;
+import com.example.shopmohinh.service.CategoryService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;

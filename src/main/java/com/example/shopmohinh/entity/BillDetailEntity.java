@@ -3,6 +3,7 @@ package com.example.shopmohinh.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import lombok.*;
 
@@ -27,5 +28,6 @@ public class BillDetailEntity extends AbtractEntity{
     private Product product;
 
     @ManyToOne
-    private BillEntity bill;
+    @JoinColumn(name = "bill_id", referencedColumnName = "id")
+    private Bill bill;
 }
