@@ -38,6 +38,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(request ->
                         request
                                 .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINTS).permitAll()
+                                .requestMatchers(HttpMethod.GET, "/api/category/**").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/api/product/**").permitAll()
                                 .requestMatchers(HttpMethod.OPTIONS, "/api/users/register").permitAll()
                                 .requestMatchers("/api/momo/**").permitAll()

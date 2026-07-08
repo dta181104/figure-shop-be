@@ -182,7 +182,7 @@ public class AuthenticationService {
         //Nội dung của token
         JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
                 .subject(user.getUsername())
-                .issuer("giangdtph40542.com")
+                .issuer("anhdt1811.com")
                 .issueTime(new Date())
                 .expirationTime(new Date(
                         //token hết hạn sau 1 giờ

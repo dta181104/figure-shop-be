@@ -54,13 +54,13 @@ public class UserService {
     @Transactional
     public UserResponse createUser(UserCreationRequest request) {
 
-        // Kiểm tra xem tài khoản với username "admin" đã tồn tại chưa
+        // Kiểm tra xem tài khoản với username đã tồn tại chưa
         if (userRepository.findByUsername(request.getUsername()).isPresent()) {
             throw new AppException(ErrorCode.USER_EXISTED);
         }
 
         User user = userMapper.toUser(request);
-        user.setCode(this.generateCode());
+        user.setCode(this.genCodeUser());
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
         user.setPass(passwordEncoder.encode(request.getPass()));
         LocalDateTime now = LocalDateTime.now();
@@ -71,7 +71,9 @@ public class UserService {
         }else{
             user.setCreatedBy("SYSTEM");
         }
-        user.setAvatar(fileUploadUtil.uploadFile(request.getAvatarFile()));
+        if (request.getAvatarFile() != null && !request.getAvatarFile().isEmpty()) {
+            user.setAvatar(fileUploadUtil.uploadFile(request.getAvatarFile()));
+        }
 
         // Lấy role từ request
         Set<Role> roles = getRolesFromRequest(request.getRoles());
@@ -100,7 +102,7 @@ public class UserService {
         }
     }
 
-    private String generateCode() {
+    private String genCodeUser() {
         String lastCode = Optional.ofNullable(userRepository.getTop1())
                 .map(User::getCode)
                 .orElse("USER000");
@@ -162,10 +164,10 @@ public class UserService {
         for (String input : roleInputs) {
             Role role = null;
 
-            // Thử tìm theo Code trước
+            // Tìm theo Code
             role = roleRepository.findRoleByCode(input).orElse(null);
 
-            // Nếu không thấy, thử tìm theo ID (nếu input là số)
+            // Tìm theo ID (nếu input là số)
             if (role == null && input.matches("\\d+")) {
                 role = roleRepository.findById(Long.parseLong(input)).orElse(null);
             }
@@ -203,14 +205,32 @@ public class UserService {
     }
 
     // lấy thông tin người đang đăng nhập
+//    public UserResponse getMyInfo() {
+//        var context = SecurityContextHolder.getContext();
+//        String name = context.getAuthentication().getName();
+//        if(name.equals("anonymousUser")){
+//            name = "admin";
+//        }
+//        User user = userRepository.findByUsername(name).orElseThrow(
+//                () -> new AppException(ErrorCode.USER_NOT_EXISTED));
+//        return userMapper.toUserResponse(user);
+//    }
+
     public UserResponse getMyInfo() {
-        var context = SecurityContextHolder.getContext();
-        String name = context.getAuthentication().getName();
-        if(name.equals("anonymousUser")){
-            name = "admin";
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        // 1. Kiểm tra xem người dùng đã đăng nhập chưa
+        if (authentication == null || !authentication.isAuthenticated() || "anonymousUser".equals(authentication.getName())) {
+            throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
-        User user = userRepository.findByUsername(name).orElseThrow(
-                () -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        // 2. Lấy username từ token
+        String name = authentication.getName();
+
+        // 3. Tìm user trong DB
+        User user = userRepository.findByUsername(name)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
         return userMapper.toUserResponse(user);
     }
 
@@ -246,10 +266,28 @@ public class UserService {
             user.setRoles(new LinkedHashSet<>(sortedRoles));
         }
 
-
         return userMapper.toUserResponse(userRepository.save(user));
     }
 
+    public UserResponse updateMyProfile(UserUpdateRequest request) {
+        Long currentUserId = getMyInfo().getId();
+        User user = userRepository.findById(currentUserId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        userMapper.updateUser(user, request);
+
+        LocalDateTime now = LocalDateTime.now();
+        user.setUpdatedDate(now);
+
+        Long id = getMyInfo().getId();
+        user.setUpdatedBy(String.valueOf(id));
+
+        if (request.getAvatarFile() != null && !request.getAvatarFile().isEmpty()) {
+            user.setAvatar(fileUploadUtil.uploadFile(request.getAvatarFile()));
+        }
+
+        return userMapper.toUserResponse(userRepository.save(user));
+    }
 
     @PreAuthorize("hasAuthority('DELETE_USER')")
     public UserResponse deleteUser(String code){

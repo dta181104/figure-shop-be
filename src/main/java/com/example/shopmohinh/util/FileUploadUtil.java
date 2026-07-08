@@ -23,17 +23,16 @@ import java.util.HashMap;
 public class FileUploadUtil {
     private final Cloudinary cloudinary;
 
-    public String uploadFile(MultipartFile avatarFile) {
-        if (avatarFile != null && !avatarFile.isEmpty()) {
+    public String uploadFile(MultipartFile file) {
+        if (file != null && !file.isEmpty()) {
             try {
-                return checkFile(avatarFile);
+                return checkFile(file);
             } catch (IOException e) {
                 log.error("Error uploading file: {}", e.getMessage());
                 throw new AppException(ErrorCode.FILE_UPLOAD_FAILED);
             }
         }
-        log.warn("No avatar file provided, using default avatar URL.");
-        return "https://asset.cloudinary.com/dvxobkvcx/ec27e05c5476c3c95ce0d4cc48841456";
+        return "";
     }
 
     private String checkFile(MultipartFile file) throws IOException {

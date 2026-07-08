@@ -196,7 +196,6 @@ public class ProductService {
             // Tìm ảnh cùng trạng thái isMain trong DB
             entityManager.flush();
 
-            log.info("DEBUG: Tìm với productId={}, isMain={}", product.getId(), req.getMainImage());
             Optional<ImageEntity> existingImage = imageRepository.findByProductIdAndIsMainImage(product.getId(), req.getMainImage());
 
             if (req.getImageFile() != null && !req.getImageFile().isEmpty()) {
@@ -204,13 +203,11 @@ public class ProductService {
                 String newUrl = fileUploadUtil.uploadFile(req.getImageFile());
 
                 if (existingImage.isPresent()) {
-                    log.info("updating existing image for product {} with new URL {}", product.getCode(), newUrl);
-                    // Cập nhật trực tiếp trên object cũ
+                    // Cập nhật trên object cũ
                     ImageEntity img = existingImage.get();
                     img.setImageUrl(newUrl);
                     imageRepository.save(img);
                 } else {
-                    log.info("creating new image for product {} with URL {}", product.getCode(), newUrl);
                     // Nếu chưa có thì tạo mới
                     ImageEntity newImg = new ImageEntity();
                     newImg.setImageUrl(newUrl);
@@ -219,7 +216,7 @@ public class ProductService {
                     imageRepository.save(newImg);
                 }
             }
-            // 3. Nếu req.getImageFile() == null: Nghĩa là Admin không đổi ảnh này, ta bỏ qua (giữ nguyên ảnh cũ)
+            // 3. Nếu req.getImageFile() == null: giữ nguyên ảnh cũ
         }
     }
 }
